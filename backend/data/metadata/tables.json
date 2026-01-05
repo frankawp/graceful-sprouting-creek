@@ -1,0 +1,107 @@
+[
+  {
+    "database": "dwd",
+    "name": "dwd_order_detail",
+    "comment": "订单明细表，记录每笔订单的详细信息",
+    "columns": [
+      {"name": "order_id", "data_type": "STRING", "comment": "订单ID，主键"},
+      {"name": "user_id", "data_type": "STRING", "comment": "用户ID"},
+      {"name": "product_id", "data_type": "STRING", "comment": "商品ID"},
+      {"name": "category_id", "data_type": "STRING", "comment": "品类ID"},
+      {"name": "order_amount", "data_type": "DECIMAL(18,2)", "comment": "订单金额"},
+      {"name": "pay_amount", "data_type": "DECIMAL(18,2)", "comment": "实付金额"},
+      {"name": "discount_amount", "data_type": "DECIMAL(18,2)", "comment": "优惠金额"},
+      {"name": "quantity", "data_type": "INT", "comment": "购买数量"},
+      {"name": "order_status", "data_type": "INT", "comment": "订单状态：1-待支付 2-已支付 3-已发货 4-已完成 5-已取消"},
+      {"name": "pay_time", "data_type": "TIMESTAMP", "comment": "支付时间"},
+      {"name": "create_time", "data_type": "TIMESTAMP", "comment": "创建时间"},
+      {"name": "dt", "data_type": "STRING", "comment": "分区字段，日期", "is_partition": true}
+    ],
+    "tags": ["订单", "交易", "GMV", "核心表"],
+    "sample_sql": "SELECT user_id, SUM(pay_amount) as gmv FROM dwd.dwd_order_detail WHERE dt = '${date}' AND order_status = 4 GROUP BY user_id"
+  },
+  {
+    "database": "dwd",
+    "name": "dwd_user_action",
+    "comment": "用户行为表，记录用户的各类操作行为",
+    "columns": [
+      {"name": "action_id", "data_type": "STRING", "comment": "行为ID，主键"},
+      {"name": "user_id", "data_type": "STRING", "comment": "用户ID"},
+      {"name": "action_type", "data_type": "STRING", "comment": "行为类型：login/browse/search/cart/order"},
+      {"name": "page_id", "data_type": "STRING", "comment": "页面ID"},
+      {"name": "product_id", "data_type": "STRING", "comment": "商品ID（如有）"},
+      {"name": "search_keyword", "data_type": "STRING", "comment": "搜索关键词（如有）"},
+      {"name": "duration", "data_type": "INT", "comment": "停留时长（秒）"},
+      {"name": "action_time", "data_type": "TIMESTAMP", "comment": "行为时间"},
+      {"name": "dt", "data_type": "STRING", "comment": "分区字段，日期", "is_partition": true}
+    ],
+    "tags": ["用户行为", "DAU", "埋点", "流量"],
+    "sample_sql": "SELECT COUNT(DISTINCT user_id) as dau FROM dwd.dwd_user_action WHERE dt = '${date}' AND action_type IN ('login','order','browse')"
+  },
+  {
+    "database": "dim",
+    "name": "dim_user",
+    "comment": "用户维度表，包含用户基础信息",
+    "columns": [
+      {"name": "user_id", "data_type": "STRING", "comment": "用户ID，主键"},
+      {"name": "username", "data_type": "STRING", "comment": "用户名"},
+      {"name": "phone", "data_type": "STRING", "comment": "手机号（脱敏）"},
+      {"name": "gender", "data_type": "INT", "comment": "性别：0-未知 1-男 2-女"},
+      {"name": "age", "data_type": "INT", "comment": "年龄"},
+      {"name": "city", "data_type": "STRING", "comment": "城市"},
+      {"name": "province", "data_type": "STRING", "comment": "省份"},
+      {"name": "user_level", "data_type": "INT", "comment": "用户等级：1-5"},
+      {"name": "register_time", "data_type": "TIMESTAMP", "comment": "注册时间"},
+      {"name": "last_login_time", "data_type": "TIMESTAMP", "comment": "最近登录时间"}
+    ],
+    "tags": ["用户", "维表", "人群画像"],
+    "sample_sql": "SELECT user_level, COUNT(*) as cnt FROM dim.dim_user GROUP BY user_level"
+  },
+  {
+    "database": "dim",
+    "name": "dim_product",
+    "comment": "商品维度表，包含商品基础信息",
+    "columns": [
+      {"name": "product_id", "data_type": "STRING", "comment": "商品ID，主键"},
+      {"name": "product_name", "data_type": "STRING", "comment": "商品名称"},
+      {"name": "category_id", "data_type": "STRING", "comment": "品类ID"},
+      {"name": "brand_id", "data_type": "STRING", "comment": "品牌ID"},
+      {"name": "brand_name", "data_type": "STRING", "comment": "品牌名称"},
+      {"name": "price", "data_type": "DECIMAL(18,2)", "comment": "商品价格"},
+      {"name": "cost", "data_type": "DECIMAL(18,2)", "comment": "成本价"},
+      {"name": "status", "data_type": "INT", "comment": "状态：1-在售 0-下架"},
+      {"name": "create_time", "data_type": "TIMESTAMP", "comment": "创建时间"}
+    ],
+    "tags": ["商品", "维表", "SKU"],
+    "sample_sql": "SELECT brand_name, COUNT(*) as product_cnt FROM dim.dim_product WHERE status = 1 GROUP BY brand_name"
+  },
+  {
+    "database": "dim",
+    "name": "dim_category",
+    "comment": "品类维度表，三级品类结构",
+    "columns": [
+      {"name": "category_id", "data_type": "STRING", "comment": "品类ID，主键"},
+      {"name": "category_name", "data_type": "STRING", "comment": "品类名称"},
+      {"name": "level", "data_type": "INT", "comment": "品类层级：1/2/3"},
+      {"name": "parent_id", "data_type": "STRING", "comment": "父品类ID"},
+      {"name": "category_path", "data_type": "STRING", "comment": "品类路径，如：电子产品/手机/智能手机"}
+    ],
+    "tags": ["品类", "维表", "商品分类"],
+    "sample_sql": "SELECT category_name, level FROM dim.dim_category WHERE level = 1"
+  },
+  {
+    "database": "ads",
+    "name": "ads_daily_gmv",
+    "comment": "日GMV汇总表，按天汇总的交易数据",
+    "columns": [
+      {"name": "dt", "data_type": "STRING", "comment": "统计日期", "is_partition": true},
+      {"name": "gmv", "data_type": "DECIMAL(20,2)", "comment": "总GMV"},
+      {"name": "order_cnt", "data_type": "BIGINT", "comment": "订单数"},
+      {"name": "pay_user_cnt", "data_type": "BIGINT", "comment": "支付用户数"},
+      {"name": "avg_order_amount", "data_type": "DECIMAL(18,2)", "comment": "客单价"},
+      {"name": "category_gmv", "data_type": "STRING", "comment": "各品类GMV（JSON格式）"}
+    ],
+    "tags": ["GMV", "汇总表", "日报"],
+    "sample_sql": "SELECT dt, gmv, order_cnt, pay_user_cnt FROM ads.ads_daily_gmv WHERE dt >= '${start_date}' AND dt <= '${end_date}'"
+  }
+]

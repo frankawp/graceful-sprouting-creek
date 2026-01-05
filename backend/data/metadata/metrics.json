@@ -1,0 +1,56 @@
+[
+  {
+    "name": "DAU",
+    "chinese_name": "日活跃用户数",
+    "definition": "当日有登录行为或核心操作（浏览、下单）的去重用户数",
+    "sql_expression": "COUNT(DISTINCT user_id)",
+    "data_source": "dwd.dwd_user_action",
+    "filters": "dt = '${date}' AND action_type IN ('login','order','browse') AND user_id > 0",
+    "notes": "不含游客，需 user_id > 0；核心操作包括登录、下单、浏览"
+  },
+  {
+    "name": "GMV",
+    "chinese_name": "交易总额",
+    "definition": "所有已完成订单的实付金额总和",
+    "sql_expression": "SUM(pay_amount)",
+    "data_source": "dwd.dwd_order_detail",
+    "filters": "order_status = 4",
+    "notes": "只统计已完成状态(status=4)的订单；使用实付金额而非订单金额"
+  },
+  {
+    "name": "conversion_rate",
+    "chinese_name": "转化率",
+    "definition": "下单用户数 / 访问用户数",
+    "sql_expression": "COUNT(DISTINCT CASE WHEN action_type='order' THEN user_id END) / COUNT(DISTINCT user_id)",
+    "data_source": "dwd.dwd_user_action",
+    "filters": "dt = '${date}'",
+    "notes": "分母为当日所有访问用户，分子为当日有下单行为的用户"
+  },
+  {
+    "name": "ARPU",
+    "chinese_name": "用户平均收入",
+    "definition": "GMV / 支付用户数",
+    "sql_expression": "SUM(pay_amount) / COUNT(DISTINCT user_id)",
+    "data_source": "dwd.dwd_order_detail",
+    "filters": "order_status = 4",
+    "notes": "Average Revenue Per User；仅统计有支付的用户"
+  },
+  {
+    "name": "avg_order_value",
+    "chinese_name": "客单价",
+    "definition": "GMV / 订单数",
+    "sql_expression": "SUM(pay_amount) / COUNT(DISTINCT order_id)",
+    "data_source": "dwd.dwd_order_detail",
+    "filters": "order_status = 4",
+    "notes": "平均每笔订单的金额"
+  },
+  {
+    "name": "retention_rate_d1",
+    "chinese_name": "次日留存率",
+    "definition": "次日回访用户数 / 当日新增用户数",
+    "sql_expression": "COUNT(DISTINCT t2.user_id) / COUNT(DISTINCT t1.user_id)",
+    "data_source": "dwd.dwd_user_action t1 JOIN dwd.dwd_user_action t2",
+    "filters": "t1.dt = '${date}' AND t2.dt = DATE_ADD('${date}', 1)",
+    "notes": "需要关联两天的数据计算"
+  }
+]

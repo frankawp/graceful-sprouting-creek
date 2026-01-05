@@ -1,0 +1,32 @@
+[
+  {
+    "left_table": "dwd.dwd_order_detail",
+    "right_table": "dim.dim_user",
+    "join_condition": "dwd_order_detail.user_id = dim_user.user_id",
+    "description": "订单明细关联用户维表，获取下单用户属性"
+  },
+  {
+    "left_table": "dwd.dwd_order_detail",
+    "right_table": "dim.dim_product",
+    "join_condition": "dwd_order_detail.product_id = dim_product.product_id",
+    "description": "订单明细关联商品维表，获取商品信息"
+  },
+  {
+    "left_table": "dwd.dwd_order_detail",
+    "right_table": "dim.dim_category",
+    "join_condition": "dwd_order_detail.category_id = dim_category.category_id",
+    "description": "订单明细关联品类维表，获取品类层级"
+  },
+  {
+    "left_table": "dim.dim_product",
+    "right_table": "dim.dim_category",
+    "join_condition": "dim_product.category_id = dim_category.category_id",
+    "description": "商品关联品类，获取商品所属品类"
+  },
+  {
+    "left_table": "dwd.dwd_user_action",
+    "right_table": "dim.dim_user",
+    "join_condition": "dwd_user_action.user_id = dim_user.user_id",
+    "description": "用户行为关联用户维表，分析不同用户群体行为"
+  }
+]
